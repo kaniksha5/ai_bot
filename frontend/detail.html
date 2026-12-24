@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Document Details</title>
+<meta name="description" content="Document details and extracted text.">
+<script>
+/* Apply the saved theme before the page is drawn, so it never flashes. */
+(function(){
+  var saved=null;
+  try{saved=localStorage.getItem('theme')}catch(e){}
+  if(saved!=='light'&&saved!=='dark') saved=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  document.documentElement.setAttribute('data-theme',saved);
+  var color=null;
+  try{color=localStorage.getItem('themeColor')}catch(e){}
+  if(color) document.documentElement.setAttribute('data-color',color);
+})();
+</script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span><strong>Knowledge</strong><small>Studio</small></span>
+    </a>
+    <button class="side-search" type="button" data-open-search>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search</span><kbd>Ctrl K</kbd>
+    </button>
+    <nav class="nav-group" aria-label="Main">
+      <a class="nav" id="navHome" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a>
+      <a class="nav" id="navAIChat" href="/bot/ai-chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg><span>AI chat</span></a>
+      <a class="nav active" id="navKnow" href="/#knowledge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/></svg><span>Knowledge</span></a>
+      <a class="nav" id="navBot" href="/#ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M12 7V3M9 12h.01M15 12h.01M9 16h6"/></svg><span>AI bots</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="appearance" id="appearance">
+        <button class="theme-toggle" id="theme-button" type="button" aria-expanded="false" aria-label="Theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2 0-1.5-1-1.800-1-3 0-1 .8-1.5 2-1.5h2.5A3.5 3.5 0 0 0 21 11c0-4.5-4-8-9-8z"/><path d="M7.5 12h.01M9.5 7.8h.01M14.5 7.8h.01"/></svg><span>Theme</span>
+        </button>
+      </div>
+      <div class="account-menu" id="account-menu">
+        <div class="account-popover hide" id="account-popover" role="menu" aria-label="Account options">
+          <div class="account-popover-user">
+            <strong id="account-popover-name"></strong>
+            <span id="account-popover-email"></span>
+          </div>
+          <p class="account-error hide" id="account-error" role="alert"></p>
+          <button class="account-signout" id="account-signout" type="button" role="menuitem">Sign out</button>
+        </div>
+        <button class="account-trigger" id="account-trigger" type="button" aria-haspopup="menu" aria-expanded="false">
+          <span class="account-avatar" id="account-avatar" aria-hidden="true"></span>
+          <span class="account-copy">
+            <strong id="account-name">Your account</strong>
+            <small id="account-email"></small>
+          </span>
+          <svg class="account-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m6 8 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+<main class="main">
+  <div class="detail-header">
+    <a class="back-arrow" href="/#knowledge" aria-label="Back to Knowledge">&#8592;</a>
+    <div class="detail-heading">
+      <h1 id="document-name">Document details</h1>
+      <p class="sub" id="document-status">Loading document...</p>
+    </div>
+    <div class="detail-actions hide" id="detail-actions">
+      <a class="btn ghost hide" id="download-document">Download</a>
+      <button class="btn ghost" id="edit-document" type="button">Rename</button>
+      <button class="btn ghost danger" id="delete-document" type="button">Delete</button>
+    </div>
+  </div>
+
+  <div id="details" class="hide">
+    <div class="detail-layout">
+      <div class="detail-sidebar">
+        <section class="pdf-section hide" id="pdf-section">
+          <div class="pdf-card">
+            <div class="pdf-thumbnail">
+              <iframe class="pdf-frame" id="pdf-frame" title="PDF preview"></iframe>
+            </div>
+            <div class="pdf-info">
+              <span class="pdf-badge">PDF</span>
+              <div class="pdf-copy">
+                <h3 id="pdf-name"></h3>
+                <p id="pdf-details"></p>
+              </div>
+              <time id="pdf-time"></time>
+            </div>
+            <div class="pdf-actions">
+              <button class="btn ghost pdf-action" id="view-pdf" type="button">View document</button>
+            </div>
+          </div>
+        </section>
+        <div class="detail-grid">
+          <div class="detail-card"><span>Type</span><strong id="document-type"></strong></div>
+          <div class="detail-card"><span>Size</span><strong id="document-size"></strong></div>
+          <div class="detail-card"><span>Uploaded</span><strong id="document-uploaded"></strong></div>
+          <button class="detail-card chunk-toggle" id="chunk-toggle" type="button" aria-expanded="false" aria-controls="chunk-list">
+            <span>Chunks</span><strong id="document-chunks"></strong><small>Click to view all chunks</small>
+          </button>
+        </div>
+      </div>
+      <div class="chunk-panel">
+        <div class="chunk-tools">
+          <input id="chunk-search" type="search" placeholder="Find in this document" aria-label="Find in this document">
+          <span id="chunk-matches" role="status"></span>
+          <button class="action" id="copy-text" type="button">Copy text</button>
+        </div>
+        <div class="chunk-placeholder" id="chunk-placeholder">Select Chunks to read the extracted text, or search above.</div>
+        <div class="chunk-list hide" id="chunk-list"></div>
+      </div>
+    </div>
+  </div>
+  <div id="error" class="detail-error hide" role="alert"></div>
+  <div class="pdf-overlay hide" id="pdf-overlay" role="dialog" aria-modal="true" aria-label="Document viewer">
+    <div class="pdf-overlay-bar">
+      <h2 id="pdf-overlay-title">PDF</h2>
+      <button class="pdf-close" id="pdf-close" type="button" aria-label="Close document">&times;</button>
+    </div>
+    <iframe class="pdf-overlay-frame" id="pdf-overlay-frame" title="Full PDF"></iframe>
+    <div class="word-overlay-text hide" id="word-overlay-text"></div>
+  </div>
+</main>
+</div>
+<script src="/auth-client.js"></script>
+<script src="/detail.js"></script>
+<script src="/ui.js"></script>
+</body>
+</html>

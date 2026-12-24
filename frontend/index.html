@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Knowledge Studio</title>
+<meta name="description" content="Upload documents and ask questions about them.">
+<script>
+/* Apply the saved theme before the page is drawn, so it never flashes. */
+(function(){
+  var saved=null;
+  try{saved=localStorage.getItem('theme')}catch(e){}
+  if(saved!=='light'&&saved!=='dark') saved=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  document.documentElement.setAttribute('data-theme',saved);
+  var color=null;
+  try{color=localStorage.getItem('themeColor')}catch(e){}
+  if(color) document.documentElement.setAttribute('data-color',color);
+})();
+</script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span><strong>Knowledge</strong><small>Studio</small></span>
+    </a>
+    <button class="side-search" type="button" data-open-search>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search</span><kbd>Ctrl K</kbd>
+    </button>
+    <nav class="nav-group" aria-label="Main">
+      <button class="nav active" id="navHome" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button>
+      <button class="nav" id="navAIChat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg><span>AI chat</span></button>
+      <button class="nav" id="navKnow" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/></svg><span>Knowledge</span></button>
+      <button class="nav" id="navBot" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M12 7V3M9 12h.01M15 12h.01M9 16h6"/></svg><span>AI bots</span></button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="appearance" id="appearance">
+        <button class="theme-toggle" id="theme-button" type="button" aria-expanded="false" aria-label="Theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2 0-1.5-1-1.800-1-3 0-1 .8-1.5 2-1.5h2.5A3.5 3.5 0 0 0 21 11c0-4.5-4-8-9-8z"/><path d="M7.5 12h.01M9.5 7.8h.01M14.5 7.8h.01"/></svg><span>Theme</span>
+        </button>
+      </div>
+      <div class="account-menu" id="account-menu">
+        <div class="account-popover hide" id="account-popover" role="menu" aria-label="Account options">
+          <div class="account-popover-user">
+            <strong id="account-popover-name"></strong>
+            <span id="account-popover-email"></span>
+          </div>
+          <p class="account-error hide" id="account-error" role="alert"></p>
+          <button class="account-signout" id="account-signout" type="button" role="menuitem">Sign out</button>
+        </div>
+        <button class="account-trigger" id="account-trigger" type="button" aria-haspopup="menu" aria-expanded="false">
+          <span class="account-avatar" id="account-avatar" aria-hidden="true"></span>
+          <span class="account-copy">
+            <strong id="account-name">Your account</strong>
+            <small id="account-email"></small>
+          </span>
+          <svg class="account-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m6 8 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section id="home">
+      <div class="page-heading">
+        <div>
+          <h1 id="greeting">Welcome back</h1>
+          <p class="sub">Ask a question, or add something new to your library.</p>
+        </div>
+        <div class="heading-actions">
+          <button class="btn ghost" id="home-new-bot" type="button">New bot</button>
+          <button class="btn" type="button" data-click="openUp">Upload document</button>
+        </div>
+      </div>
+
+      <form class="ask-card" id="ask-form">
+        <label for="ask-input">Ask your documents</label>
+        <div class="ask-row">
+          <input id="ask-input" type="text" autocomplete="off" placeholder="What does the report say about…">
+          <button class="btn" type="submit">Ask</button>
+        </div>
+        <p>Opens AI chat, which reads every document you have uploaded.</p>
+      </form>
+
+      <dl class="metric-grid">
+        <div class="metric-card"><dt>Documents</dt><dd id="home-doc-count">0</dd></div>
+        <div class="metric-card"><dt>Text chunks</dt><dd id="home-chunk-count">0</dd></div>
+        <div class="metric-card"><dt>AI bots</dt><dd id="home-bot-count">0</dd></div>
+      </dl>
+
+      <div class="home-grid">
+        <section class="panel recent-panel">
+          <div class="panel-heading">
+            <h2>Recent documents</h2>
+            <button class="text-link" id="view-all-docs" type="button">View all</button>
+          </div>
+          <div class="recent-list" id="recent-docs"></div>
+        </section>
+        <section class="panel quick-panel">
+          <div class="panel-heading"><h2>How it works</h2></div>
+          <ol class="quick-list">
+            <li><span>1</span><div><strong>Add documents</strong><small>Upload PDF, Word, Excel or CSV files. The text is split into small chunks.</small></div></li>
+            <li><span>2</span><div><strong>Create a bot</strong><small>Pick which documents it can read.</small></div></li>
+            <li><span>3</span><div><strong>Ask questions</strong><small>The closest chunks are found and used to write the answer.</small></div></li>
+          </ol>
+          <button class="btn ghost" id="goKnow" type="button">Open knowledge library</button>
+        </section>
+      </div>
+    </section>
+
+    <section id="know" class="hide">
+      <div class="page-heading">
+        <div><h1>Knowledge</h1><p class="sub" id="count">0 documents</p></div>
+        <div class="heading-actions">
+          <button class="btn ghost" id="export-csv" type="button">Export list</button>
+          <button class="btn" id="openUp" type="button">Upload document</button>
+        </div>
+      </div>
+      <div class="library-toolbar">
+        <label class="sr-only" for="knowledge-search">Search documents</label>
+        <input id="knowledge-search" type="search" placeholder="Search by name">
+        <div class="chips" id="type-filter" role="group" aria-label="Filter by file type">
+          <button type="button" data-type="" aria-pressed="true">All</button>
+          <button type="button" data-type="pdf" aria-pressed="false">PDF</button>
+          <button type="button" data-type="word" aria-pressed="false">Word</button>
+          <button type="button" data-type="excel" aria-pressed="false">Excel</button>
+        </div>
+        <select class="sort-select" id="knowledge-sort" aria-label="Sort documents">
+          <option value="name">Name A–Z</option>
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
+        <span id="library-summary" class="sr-only" role="status">All documents</span>
+      </div>
+      <div class="card">
+        <div class="scroll">
+          <table class="doc-table">
+            <thead><tr><th class="col-no">No.</th><th>Name</th><th class="col-type">Type</th><th class="col-num">Chunks</th><th class="col-num">Size</th><th class="col-actions">Actions</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="empty"><b>No documents found</b>Upload a PDF, Word, Excel or CSV file, or try a different search.</div>
+        <div class="empty hide" id="filter-empty"><b>None of this type</b>Choose All to see every document.</div>
+      </div>
+    </section>
+
+    <section id="ai" class="hide">
+      <div class="page-heading">
+        <div>
+          <h1>AI bots</h1>
+          <p class="sub">Each bot answers from the documents you give it.</p>
+        </div>
+        <div class="heading-actions">
+          <button class="btn" id="new-bot" type="button">New bot</button>
+        </div>
+      </div>
+      <div class="library-toolbar">
+        <input class="bot-search" id="bot-search" type="search" placeholder="Search bots" aria-label="Search bots">
+        <select class="sort-select" id="bot-sort" aria-label="Sort bots">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </div>
+      <div class="bot-list" id="bot-list"></div>
+      <div class="bot-empty" id="bot-empty">No bots created yet.</div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay hide" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="modal">
+    <h3 id="mt">Upload documents</h3>
+    <p class="sub">PDF, Word (.docx), Excel (.xlsx) or CSV, up to 50 MB in total.</p>
+    <button class="drop" id="drop" type="button"><strong>Choose files</strong>or drag and drop them here</button>
+    <input type="file" id="file" multiple accept=".pdf,.xls,.xlsx,.csv,.doc,.docx" class="hide">
+    <ul class="picked" id="picked"></ul>
+    <p class="err hide" id="err" role="alert"></p>
+    <p class="note">Files are saved on the server and split into chunks automatically.</p>
+    <div class="actions">
+      <button class="btn ghost" id="cancel" type="button">Cancel</button>
+      <button class="btn" id="confirm" type="button" disabled>Upload</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hide" id="bot-modal" role="dialog" aria-modal="true" aria-labelledby="bot-modal-title">
+  <div class="modal bot-modal">
+    <h3 id="bot-modal-title">New bot</h3>
+    <label class="bot-name-label" for="bot-name">Name</label>
+    <input class="bot-name-input" id="bot-name" type="text" maxlength="60" placeholder="Support assistant">
+    <div class="bot-knowledge-step">
+      <h4>Documents it can read</h4>
+      <div class="bot-knowledge-list" id="bot-knowledge-list"></div>
+      <div class="knowledge-empty" id="bot-knowledge-empty">You have no documents yet. You can add them to this bot later.</div>
+    </div>
+    <p class="err hide" id="bot-error" role="alert"></p>
+    <div class="actions">
+      <button class="btn ghost" id="bot-cancel" type="button">Cancel</button>
+      <button class="btn" id="bot-create" type="button">Create bot</button>
+    </div>
+  </div>
+</div>
+
+<script src="/auth-client.js"></script>
+<script src="/script.js"></script>
+<script src="/ui.js"></script>
+</body>
+</html>

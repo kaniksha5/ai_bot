@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bot Workspace</title>
+<meta name="description" content="Chat with an assistant that reads your documents.">
+<script>
+/* Apply the saved theme before the page is drawn, so it never flashes. */
+(function(){
+  var saved=null;
+  try{saved=localStorage.getItem('theme')}catch(e){}
+  if(saved!=='light'&&saved!=='dark') saved=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  document.documentElement.setAttribute('data-theme',saved);
+  var color=null;
+  try{color=localStorage.getItem('themeColor')}catch(e){}
+  if(color) document.documentElement.setAttribute('data-color',color);
+})();
+</script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="ai-bot-page">
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span><strong>Knowledge</strong><small>Studio</small></span>
+    </a>
+    <button class="side-search" type="button" data-open-search>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search</span><kbd>Ctrl K</kbd>
+    </button>
+    <nav class="nav-group" aria-label="Main">
+      <a class="nav" id="navHome" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a>
+      <a class="nav" id="navAIChat" href="/bot/ai-chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg><span>AI chat</span></a>
+      <a class="nav" id="navKnow" href="/#knowledge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/></svg><span>Knowledge</span></a>
+      <a class="nav" id="navBot" href="/#ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M12 7V3M9 12h.01M15 12h.01M9 16h6"/></svg><span>AI bots</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="appearance" id="appearance">
+        <button class="theme-toggle" id="theme-button" type="button" aria-expanded="false" aria-label="Theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2 0-1.5-1-1.800-1-3 0-1 .8-1.5 2-1.5h2.5A3.5 3.5 0 0 0 21 11c0-4.5-4-8-9-8z"/><path d="M7.5 12h.01M9.5 7.8h.01M14.5 7.8h.01"/></svg><span>Theme</span>
+        </button>
+      </div>
+      <div class="account-menu" id="account-menu">
+        <div class="account-popover hide" id="account-popover" role="menu" aria-label="Account options">
+          <div class="account-popover-user">
+            <strong id="account-popover-name"></strong>
+            <span id="account-popover-email"></span>
+          </div>
+          <p class="account-error hide" id="account-error" role="alert"></p>
+          <button class="account-signout" id="account-signout" type="button" role="menuitem">Sign out</button>
+        </div>
+        <button class="account-trigger" id="account-trigger" type="button" aria-haspopup="menu" aria-expanded="false">
+          <span class="account-avatar" id="account-avatar" aria-hidden="true"></span>
+          <span class="account-copy">
+            <strong id="account-name">Your account</strong>
+            <small id="account-email"></small>
+          </span>
+          <svg class="account-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m6 8 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main bot-page">
+    <div class="bot-page-header">
+      <a class="back-arrow" href="/#ai" aria-label="Back to AI bots">&#8592;</a>
+      <div class="assistant-heading">
+        <h1 id="bot-page-name">Bot workspace</h1>
+        <p class="sub" id="bot-page-status">Loading bot...</p>
+      </div>
+    </div>
+
+    <div class="bot-page-layout">
+      <section class="chat-panel" id="chat-panel">
+        <div class="chat-header">
+          <div class="chat-assistant">
+            <h2 id="chat-bot-name">Bot chat</h2>
+            <p class="sub" id="chat-bot-status">Ask about your knowledge base or other topics.</p>
+          </div>
+          <div class="chat-tools">
+            <button class="action" id="chat-export" type="button" disabled>Save chat</button>
+            <button class="action" id="chat-new" type="button" disabled>New chat</button>
+          </div>
+        </div>
+        <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+        <form class="chat-form" id="chat-form">
+          <div class="prompt-shell">
+            <textarea id="chat-input" rows="1" placeholder="Ask a question" aria-label="Your question" autocomplete="off"></textarea>
+            <button class="send-button" id="chat-send" type="submit" aria-label="Send question">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+            </button>
+          </div>
+          <p class="prompt-note">Uses your documents when they help, and general knowledge otherwise. Chats are cleared when you leave this page.</p>
+        </form>
+      </section>
+
+      <section class="knowledge-panel" id="knowledge-panel">
+        <div class="knowledge-heading">
+          <h2>Sources</h2>
+          <span class="source-count" id="source-count">0 sources</span>
+        </div>
+        <p class="sub">Tick the documents this bot can read. AI chat always reads all of them.</p>
+        <div class="knowledge-list" id="knowledge-list"></div>
+        <button class="btn knowledge-add" id="knowledge-add" type="button">Update sources</button>
+        <div class="selected-knowledge" id="selected-knowledge"></div>
+      </section>
+    </div>
+    <div class="detail-error hide" id="bot-error" role="alert"></div>
+  </main>
+</div>
+<script src="/auth-client.js"></script>
+<script src="/bot.js"></script>
+<script src="/ui.js"></script>
+</body>
+</html>

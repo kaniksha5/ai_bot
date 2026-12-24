@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Create account - Knowledge Studio</title>
+<meta name="description" content="Create account for your Knowledge Studio workspace.">
+<script>
+/* Apply the saved theme before the page is drawn, so it never flashes. */
+(function(){
+  var saved=null;
+  try{saved=localStorage.getItem('theme')}catch(e){}
+  if(saved!=='light'&&saved!=='dark') saved=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  document.documentElement.setAttribute('data-theme',saved);
+  var color=null;
+  try{color=localStorage.getItem('themeColor')}catch(e){}
+  if(color) document.documentElement.setAttribute('data-color',color);
+})();
+</script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="auth-page">
+  <main class="auth-layout">
+    <section class="auth-story">
+      <a class="auth-brand" href="/signup">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><strong>Knowledge</strong><small>Studio</small></span>
+      </a>
+      <div class="auth-story-copy">
+        <h1>Put your documents to work.</h1>
+        <p>Keep files in one private place and build bots that can read them.</p>
+      </div>
+      <div class="auth-sample" aria-hidden="true">
+        <p class="sample-q">When is the project report due?</p>
+        <p class="sample-a">The report is due on the last Friday of the semester, after the guide has signed it.</p>
+        <p class="sample-src"><span class="tag pdf">PDF</span> Example: project guidelines</p>
+      </div>
+    </section>
+    <section class="auth-form-side">
+      <div class="appearance auth-theme" id="appearance">
+        <button class="theme-toggle" id="theme-button" type="button" aria-expanded="false" aria-label="Theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2 0-1.5-1-1.800-1-3 0-1 .8-1.5 2-1.5h2.5A3.5 3.5 0 0 0 21 11c0-4.5-4-8-9-8z"/><path d="M7.5 12h.01M9.5 7.8h.01M14.5 7.8h.01"/></svg><span>Theme</span>
+        </button>
+      </div>
+      <div class="auth-card">
+        <h2>Create your account</h2>
+        <p class="sub">Only you can see the documents you upload.</p>
+        <form id="auth-form" novalidate>
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          <label for="password">Create password</label>
+          <div class="password-field">
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
+            <button type="button" data-toggle-password="password" aria-label="Show password" hidden>Show</button>
+          </div>
+          <label for="confirm-password">Confirm password</label>
+          <div class="password-field">
+            <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" required placeholder="Enter it again">
+            <button type="button" data-toggle-password="confirm-password" aria-label="Show password" hidden>Show</button>
+          </div>
+          <p class="auth-error hide" id="auth-error" role="alert"></p>
+          <button class="btn auth-submit" id="auth-submit" type="submit">Create account <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="/signin">Sign in</a></p>
+        <p class="auth-switch"><a href="/setup">View the setup guide</a></p>
+      </div>
+    </section>
+  </main>
+  <script src="/auth-client.js"></script>
+  <script src="/auth.js"></script>
+  <script src="/ui.js"></script>
+</body>
+</html>

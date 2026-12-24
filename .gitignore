@@ -1,0 +1,11 @@
+.env
+backend/.env
+.venv/
+frontend/.venv/
+backend/__pycache__/
+**/__pycache__/
+*.pyc
+backend/knowledge.db
+backend/uploads/
+.vscode/
+_original_backup/

@@ -1,0 +1,8 @@
+flask
+pymysql
+python-dotenv
+pypdf
+python-docx
+mammoth
+openpyxl
+google-genai
